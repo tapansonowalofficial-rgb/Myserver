@@ -6,6 +6,7 @@ not create tables; schema changes are managed by reviewed migrations.
 from collections.abc import AsyncIterator
 from functools import lru_cache
 
+from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
@@ -45,8 +46,17 @@ async def check_database() -> str:
 
 
 async def get_db_session() -> AsyncIterator[AsyncSession]:
-    factory = get_session_factory()
+    try:
+        factory = get_session_factory()
+    except ValueError:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "database_configuration_error", "message": "Database configuration is invalid"},
+        ) from None
     if factory is None:
-        raise RuntimeError("Database is not configured")
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "database_not_configured", "message": "Database is not configured"},
+        )
     async with factory() as session:
         yield session
