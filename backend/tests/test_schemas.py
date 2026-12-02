@@ -66,3 +66,14 @@ def test_consent_event_requires_explicit_decision_and_policy() -> None:
             decision="yes",
             policy_version="recording-v1",
         )
+
+def test_transcript_segment_rejects_negative_duration() -> None:
+    with pytest.raises(ValidationError):
+        TranscriptSegment(
+            id=uuid4(),
+            language="en",
+            text="Invalid timing",
+            state=TranscriptState.confirmed,
+            started_at_ms=900,
+            ended_at_ms=100,
+        )
