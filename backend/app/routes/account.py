@@ -49,8 +49,8 @@ async def update_current_account(
         text(
             """
             UPDATE app_users
-            SET display_name = COALESCE(:display_name, display_name),
-                primary_language = COALESCE(:primary_language, primary_language),
+            SET display_name = CASE WHEN :display_name_set THEN :display_name ELSE display_name END,
+                primary_language = CASE WHEN :primary_language_set THEN :primary_language ELSE primary_language END,
                 updated_at = now()
             WHERE auth_subject = :auth_subject
             RETURNING id, display_name, primary_language, created_at
@@ -59,7 +59,9 @@ async def update_current_account(
         {
             "auth_subject": identity["sub"],
             "display_name": values.get("display_name"),
+            "display_name_set": "display_name" in values,
             "primary_language": values.get("primary_language"),
+            "primary_language_set": "primary_language" in values,
         },
     )
     row = result.mappings().one_or_none()
