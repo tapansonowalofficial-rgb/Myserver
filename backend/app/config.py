@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
     allowed_origins: str = "http://localhost:3000,http://localhost:8000"
     database_url: str | None = None
+    oidc_jwks_url: str | None = None
+    oidc_issuer: str | None = None
+    oidc_audience: str | None = None
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property
