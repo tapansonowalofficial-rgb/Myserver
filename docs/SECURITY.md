@@ -4,9 +4,14 @@
 
 This repository is currently public. Never commit API keys, passwords, signing keys, private certificates, real customer information, call recordings or transcripts. Use deployment secret managers and rotate any credential exposed accidentally.
 
+## Authentication status
+
+The API has a fail-closed OIDC JWT verification foundation for `GET /api/v1/account/me`. It requires a configured issuer, audience and JWKS endpoint, validates RS256 signatures and standard claims, and does not trust client-supplied identity fields. A verified external subject is not yet mapped to an internal TALORA user, and this is not a complete sign-in or account lifecycle implementation.
+
 ## Release blockers
 
-- Implement real authentication and server-side authorization before creating rooms or issuing media tokens.
+- Provision internal users and implement server-side organization, conversation and participant authorization.
+- Implement sign-in, account recovery, session revocation and account deletion with a trusted identity provider.
 - Use short-lived, room-scoped media tokens. Never expose provider secrets to browser or Android clients.
 - Restrict CORS to the exact production origins.
 - Enforce TLS for all network traffic.
