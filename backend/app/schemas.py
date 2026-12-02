@@ -8,7 +8,7 @@ from enum import Enum
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
@@ -82,11 +82,11 @@ class TranscriptSegment(ContractModel):
     ended_at_ms: int = Field(ge=0)
     revision: int = Field(default=1, ge=1)
 
-    @classmethod
-    def validate_timing(cls, values: dict) -> dict:
-        if values.get("ended_at_ms", 0) < values.get("started_at_ms", 0):
+    @model_validator(mode="after")
+    def validate_timing(self) -> "TranscriptSegment":
+        if self.ended_at_ms < self.started_at_ms:
             raise ValueError("ended_at_ms must be greater than or equal to started_at_ms")
-        return values
+        return self
 
 
 class ConsentPurpose(str, Enum):
