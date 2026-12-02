@@ -1,6 +1,6 @@
 # TALORA API Contracts
 
-Status: initial typed contracts; not yet exposed as authenticated endpoints.
+Status: typed request contracts and a protected identity endpoint; conversation workflows remain unimplemented.
 
 ## Purpose
 
@@ -17,13 +17,19 @@ Keep the web client, Android client and backend aligned before integrating ident
 
 The Python definitions live in `backend/app/schemas.py`.
 
+## Authentication foundation
+
+`GET /api/v1/account/me` is protected by an OIDC bearer-token verifier. Configure `OIDC_ISSUER`, `OIDC_AUDIENCE` and `OIDC_JWKS_URL` from the trusted identity provider's official discovery metadata. The verifier pins accepted tokens to RS256, validates signature, issuer, audience and required time/identity claims, and fails closed when configuration is absent. A JWKS connectivity failure returns 503; an invalid or missing token returns 401.
+
+This verifies an external identity only. It does not yet provision an internal user record, implement sign-in UI, or authorize access to organizations and conversations. Do not use an ID token or token from an unrelated application unless the configured provider explicitly issues it for the TALORA API audience.
+
 ## Security boundary
 
-Pydantic validation checks payload shape only. It is not authentication or authorization.
+Pydantic validation checks payload shape only. Authentication is not authorization.
 
 Before any endpoint returns or mutates conversation data, the backend must:
-1. Verify the identity-provider token.
-2. Resolve the authenticated user to an internal user record.
+1. Verify the identity-provider access token.
+2. Resolve the authenticated subject to an internal user record.
 3. Check conversation membership and role for the requested action.
 4. Apply organization and resource-level access rules.
 5. Log security-relevant events without logging secrets or transcript content.
@@ -47,6 +53,6 @@ Consent is an auditable event scoped to a participant, conversation, purpose and
 
 The initial PostgreSQL schema is in `backend/migrations/0001_initial.sql`. It deliberately excludes transcript and recording payload tables until retention, encryption, deletion and consent workflows are ready.
 
-## Not implemented by these contracts
+## Not implemented
 
-These files do not provide authentication, room tokens, calls, media transport, translation, recording, database persistence or live transcript delivery. Those require separate implementation, authorization and integration tests.
+There is no sign-in UI, internal user provisioning, organization/conversation authorization, room-token issuance, calls, media transport, translation, recording, database CRUD or live transcript delivery yet.
