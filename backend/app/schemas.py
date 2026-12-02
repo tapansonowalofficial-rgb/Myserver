@@ -8,7 +8,7 @@ from enum import Enum
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
@@ -45,6 +45,20 @@ class ConversationCreate(ContractModel):
     starts_at: datetime | None = None
     source_language: LanguageCode | None = None
     target_languages: list[LanguageCode] = Field(default_factory=list, max_length=20)
+
+    @field_validator("starts_at")
+    @classmethod
+    def validate_starts_at_timezone(cls, value: datetime | None) -> datetime | None:
+        if value is not None and value.utcoffset() is None:
+            raise ValueError("starts_at must include a timezone")
+        return value
+
+    @field_validator("target_languages")
+    @classmethod
+    def validate_unique_target_languages(cls, value: list[str]) -> list[str]:
+        if len(value) != len(set(value)):
+            raise ValueError("target_languages must not contain duplicates")
+        return value
 
 
 class ConversationSummary(ContractModel):
