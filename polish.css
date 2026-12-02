@@ -1,0 +1,33 @@
+/* TALORA interaction polish and accessibility layer */
+:focus-visible{
+  outline:2px solid #79aaff;
+  outline-offset:3px;
+  border-radius:6px;
+}
+::selection{background:rgba(90,141,255,.34);color:#fff}
+button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
+button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.58}
+input,select,textarea{color-scheme:dark}
+@media (hover:hover) and (pointer:fine){
+  .feature-card,.panel,.stat-card{transition:border-color .22s ease,transform .22s ease,box-shadow .22s ease}
+  .panel:hover,.stat-card:hover{border-color:rgba(111,155,255,.28)}
+}
+@media (max-width:760px){
+  .site-header{padding-left:20px;padding-right:20px}
+  .header-actions{gap:12px}
+  .header-actions .text-link{display:none}
+  .desktop-nav.open{z-index:30}
+  .button{min-height:44px}
+  .menu-toggle{min-width:44px;min-height:44px;display:grid;place-content:center}
+  .hero-actions{flex-wrap:wrap}
+  .hero-actions .button{flex:1 1 190px}
+  .feature-card{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
