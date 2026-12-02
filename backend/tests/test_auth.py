@@ -23,10 +23,17 @@ def test_auth_fails_closed_when_oidc_is_not_configured(monkeypatch: pytest.Monke
         get_settings.cache_clear()
 
 
-def test_auth_rejects_missing_bearer_token() -> None:
-    with pytest.raises(HTTPException) as error:
-        auth.get_current_identity(None)
-    assert error.value.status_code == 503 or error.value.status_code == 401
+def test_auth_rejects_missing_bearer_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OIDC_JWKS_URL", "https://identity.example/.well-known/jwks.json")
+    monkeypatch.setenv("OIDC_ISSUER", "https://identity.example/")
+    monkeypatch.setenv("OIDC_AUDIENCE", "talora-api")
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(HTTPException) as error:
+            auth.get_current_identity(None)
+        assert error.value.status_code == 401
+    finally:
+        get_settings.cache_clear()
 
 
 def test_auth_verifies_signature_issuer_audience_and_required_claims(
