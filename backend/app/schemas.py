@@ -125,3 +125,15 @@ class ApiError(ContractModel):
     code: ShortText
     message: Annotated[str, StringConstraints(min_length=1, max_length=500)]
     request_id: str | None = Field(default=None, max_length=100)
+
+
+class UserProfile(ContractModel):
+    id: UUID
+    display_name: ShortText | None = None
+    primary_language: LanguageCode | None = None
+    created_at: datetime
+
+
+class UserProfileUpdate(ContractModel):
+    display_name: ShortText | None = Field(default=None, max_length=120)
+    primary_language: LanguageCode | None = None

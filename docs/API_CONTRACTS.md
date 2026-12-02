@@ -21,7 +21,7 @@ The Python definitions live in `backend/app/schemas.py`.
 
 `GET /api/v1/account/me` is protected by an OIDC bearer-token verifier. Configure `OIDC_ISSUER`, `OIDC_AUDIENCE` and `OIDC_JWKS_URL` from the trusted identity provider's official discovery metadata. The verifier pins accepted tokens to RS256, validates signature, issuer, audience and required time/identity claims, and fails closed when configuration is absent. A JWKS connectivity failure returns 503; an invalid or missing token returns 401.
 
-This verifies an external identity only. It does not yet provision an internal user record, implement sign-in UI, or authorize access to organizations and conversations. Do not use an ID token or token from an unrelated application unless the configured provider explicitly issues it for the TALORA API audience.
+The account endpoints now provision an internal `app_users` row on first authenticated profile read and allow the user to update only their own display name and primary language. This requires the reviewed PostgreSQL migrations to be applied. It does not implement sign-in UI, account recovery, organization membership or conversation authorization. Do not use an ID token or token from an unrelated application unless the configured provider explicitly issues it for the TALORA API audience.
 
 ## Security boundary
 
@@ -51,8 +51,8 @@ Consent is an auditable event scoped to a participant, conversation, purpose and
 
 ## Database foundation
 
-The initial PostgreSQL schema is in `backend/migrations/0001_initial.sql`. It deliberately excludes transcript and recording payload tables until retention, encryption, deletion and consent workflows are ready.
+The initial PostgreSQL schema is in `backend/migrations/0001_initial.sql`; `0002_user_profile_language_check.sql` adds a database constraint matching the API's language-tag validation. Apply migrations in numeric order after reviewing backups. Transcript and recording payload tables remain excluded until retention, encryption, deletion and consent workflows are ready.
 
 ## Not implemented
 
-There is no sign-in UI, internal user provisioning, organization/conversation authorization, room-token issuance, calls, media transport, translation, recording, database CRUD or live transcript delivery yet.
+There is no sign-in UI, account recovery, organization/conversation authorization, room-token issuance, calls, media transport, translation, recording or live transcript delivery yet.
