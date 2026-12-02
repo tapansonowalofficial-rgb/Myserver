@@ -49,3 +49,12 @@ Recording must be explicit and consent-led. Do not store API keys in frontend fi
 ## Brand
 
 TALORA is a working product name. Trademark, domain and app-store availability have not been verified.
+
+
+## Backend foundation
+
+A FastAPI service skeleton lives in `backend/`. It currently provides health and platform-status endpoints only.
+
+See [backend setup](backend/README.md), [architecture](docs/ARCHITECTURE.md), [security baseline](docs/SECURITY.md) and [implementation roadmap](docs/ROADMAP.md).
+
+The API does not yet provide authentication, calls, recording, live transcription or translation.
