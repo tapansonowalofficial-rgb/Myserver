@@ -37,6 +37,8 @@ def test_account_profile_requires_database_and_authenticated_identity(monkeypatc
 
     monkeypatch.delenv("DATABASE_URL", raising=False)
     from app.database import get_engine
+    from app.config import get_settings
+    get_settings.cache_clear()
     get_engine.cache_clear()
     app.dependency_overrides[get_current_identity] = lambda: {
         "sub": "oidc-user-1",
@@ -49,3 +51,4 @@ def test_account_profile_requires_database_and_authenticated_identity(monkeypatc
     finally:
         app.dependency_overrides.clear()
         get_engine.cache_clear()
+        get_settings.cache_clear()
