@@ -58,3 +58,8 @@ A FastAPI service skeleton lives in `backend/`. It currently provides health and
 See [backend setup](backend/README.md), [architecture](docs/ARCHITECTURE.md), [security baseline](docs/SECURITY.md) and [implementation roadmap](docs/ROADMAP.md).
 
 The API does not yet provide authentication, calls, recording, live transcription or translation.
+
+## Product and design specifications
+
+- [Product blueprint](docs/PRODUCT_BLUEPRINT.md) — user journeys, product pillars, architecture, data model and delivery gates.
+- [Design system](docs/DESIGN_SYSTEM.md) — visual tokens, interaction rules, responsive layouts, accessibility and screen specifications.
