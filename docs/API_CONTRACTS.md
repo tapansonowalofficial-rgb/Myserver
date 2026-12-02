@@ -51,8 +51,8 @@ Consent is an auditable event scoped to a participant, conversation, purpose and
 
 ## Database foundation
 
-The initial PostgreSQL schema is in `backend/migrations/0001_initial.sql`; `0002_user_profile_language_check.sql` adds a database constraint matching the API's language-tag validation. Apply migrations in numeric order after reviewing backups. Transcript and recording payload tables remain excluded until retention, encryption, deletion and consent workflows are ready.
+The initial PostgreSQL schema is in `backend/migrations/0001_initial.sql`; `0002_user_profile_language_check.sql` adds a database constraint matching the API's language-tag validation; `0003_conversation_languages.sql` adds source and target language storage. Apply migrations in numeric order after reviewing backups. Transcript and recording payload tables remain excluded until retention, encryption, deletion and consent workflows are ready.
 
 ## Not implemented
 
-There is no sign-in UI, account recovery, organization/conversation authorization, room-token issuance, calls, media transport, translation, recording or live transcript delivery yet.
+Authenticated conversation APIs now support create, list and detail reads. The creator is inserted as the host participant; list and detail queries are scoped through the participant membership table, and non-members receive 404. Conversation target languages are persisted separately. Invitations, organization sharing, role changes, room-token issuance, calls, media transport, translation, recording and live transcript delivery are not implemented.
