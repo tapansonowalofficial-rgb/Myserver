@@ -27,3 +27,25 @@ def test_profile_update_rejects_unknown_fields() -> None:
 def test_profile_update_validates_language_code() -> None:
     with pytest.raises(ValidationError):
         UserProfileUpdate.model_validate({"primary_language": "not-a-language-code"})
+
+
+def test_account_profile_requires_database_and_authenticated_identity(monkeypatch) -> None:
+    from fastapi.testclient import TestClient
+
+    from app.auth import get_current_identity
+    from app.main import app
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    from app.database import get_engine
+    get_engine.cache_clear()
+    app.dependency_overrides[get_current_identity] = lambda: {
+        "sub": "oidc-user-1",
+        "issuer": "https://identity.example/",
+    }
+    try:
+        response = TestClient(app).get("/api/v1/account/me")
+        assert response.status_code == 503
+        assert response.json()["detail"]["code"] == "database_not_configured"
+    finally:
+        app.dependency_overrides.clear()
+        get_engine.cache_clear()
