@@ -34,17 +34,20 @@ async def create_invitation(
     host = await session.execute(
         text(
             """
-            SELECT 1
-            FROM conversation_participants
-            WHERE conversation_id = :conversation_id
-              AND user_id = :user_id
-              AND role = 'host'
+            SELECT c.status
+            FROM conversations AS c
+            INNER JOIN conversation_participants AS p
+                ON p.conversation_id = c.id
+            WHERE c.id = :conversation_id
+              AND p.user_id = :user_id
+              AND p.role = 'host'
             """
         ),
         {"conversation_id": conversation_id, "user_id": user_id},
     )
-    if host.scalar_one_or_none() is None:
-        raise HTTPException(status_code=404, detail="Conversation not found")
+    conversation_status = host.scalar_one_or_none()
+    if conversation_status not in {"scheduled", "waiting", "active"}:
+        raise HTTPException(status_code=404, detail="Conversation not found or no longer accepting participants")
 
     token = secrets.token_urlsafe(32)
     token_hash = sha256(token.encode("utf-8")).hexdigest()
@@ -87,12 +90,15 @@ async def accept_invitation(
     accepted = await session.execute(
         text(
             """
-            UPDATE conversation_invitations
+            UPDATE conversation_invitations AS i
             SET accepted_at = now(), accepted_by = :user_id
-            WHERE token_hash = :token_hash
-              AND accepted_at IS NULL
-              AND revoked_at IS NULL
-              AND expires_at > now()
+            FROM conversations AS c
+            WHERE i.conversation_id = c.id
+              AND c.status IN ('scheduled', 'waiting', 'active')
+              AND i.token_hash = :token_hash
+              AND i.accepted_at IS NULL
+              AND i.revoked_at IS NULL
+              AND i.expires_at > now()
             RETURNING conversation_id
             """
         ),
