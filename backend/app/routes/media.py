@@ -55,6 +55,16 @@ async def create_media_join_token(
             status_code=503,
             detail={"code": "media_provider_not_configured", "message": "Real-time media service is not configured"},
         )
+    if not settings.livekit_url.startswith(("wss://", "ws://")):
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "media_provider_configuration_invalid", "message": "LiveKit URL must use a WebSocket scheme"},
+        )
+    if settings.environment == "production" and not settings.livekit_url.startswith("wss://"):
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "media_provider_configuration_invalid", "message": "Production media connections require secure WebSockets"},
+        )
 
     # Opaque internal UUID avoids leaking email addresses or display names into
     # LiveKit logs and traces. The room identifier is similarly non-PII.
