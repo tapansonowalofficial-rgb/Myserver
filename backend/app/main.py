@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routes import account, conversations, health, invitations, platform
+from app.routes import account, conversations, health, invitations, media, platform
 
 settings = get_settings()
 
@@ -27,6 +27,7 @@ app.include_router(platform.router, prefix=settings.api_prefix)
 app.include_router(account.router, prefix=settings.api_prefix)
 app.include_router(conversations.router, prefix=settings.api_prefix)
 app.include_router(invitations.router, prefix=settings.api_prefix)
+app.include_router(media.router, prefix=settings.api_prefix)
 
 
 @app.get("/", tags=["service"])
