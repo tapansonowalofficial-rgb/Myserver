@@ -111,7 +111,7 @@ def test_media_token_uses_opaque_identity_scoped_room_and_short_ttl(monkeypatch)
             return self
 
         def to_jwt(self):
-            return "signed-test-token"
+            return "signed-test-token-" + ("x" * 40)
 
     monkeypatch.setattr(api, "VideoGrants", FakeGrants)
     monkeypatch.setattr(api, "AccessToken", FakeAccessToken)
