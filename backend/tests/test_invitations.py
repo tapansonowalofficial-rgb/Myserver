@@ -184,3 +184,40 @@ def test_ended_conversation_cannot_create_new_invitations():
         assert session.commits == 0
     finally:
         clear_overrides()
+
+
+def test_host_can_revoke_unused_invitation():
+    user_id = uuid4()
+    invitation_id = uuid4()
+    session = FakeSession([
+        FakeResult(scalar=user_id),
+        FakeResult(scalar=invitation_id),
+    ])
+    install_overrides(session)
+    try:
+        response = TestClient(app).delete(
+            f"/api/v1/conversations/invitations/{invitation_id}"
+        )
+        assert response.status_code == 204
+        query, params = session.calls[1]
+        assert "p.role = 'host'" in query
+        assert params["user_id"] == user_id
+        assert session.commits == 1
+    finally:
+        clear_overrides()
+
+
+def test_non_host_cannot_revoke_invitation():
+    session = FakeSession([
+        FakeResult(scalar=uuid4()),
+        FakeResult(scalar=None),
+    ])
+    install_overrides(session)
+    try:
+        response = TestClient(app).delete(
+            f"/api/v1/conversations/invitations/{uuid4()}"
+        )
+        assert response.status_code == 404
+        assert session.commits == 0
+    finally:
+        clear_overrides()
