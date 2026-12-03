@@ -153,3 +153,19 @@ def test_ended_conversation_cannot_receive_media_token(monkeypatch):
         assert response.json()["detail"]["code"] == "conversation_not_joinable"
     finally:
         clear_overrides()
+
+
+def test_production_rejects_insecure_livekit_websocket(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("LIVEKIT_URL", "ws://media.example")
+    monkeypatch.setenv("LIVEKIT_API_KEY", "test-key")
+    monkeypatch.setenv("LIVEKIT_API_SECRET", "test-secret")
+    get_settings.cache_clear()
+    session = FakeSession(uuid4(), "active")
+    install_overrides(session)
+    try:
+        response = TestClient(app).post(f"/api/v1/conversations/{uuid4()}/media-token")
+        assert response.status_code == 503
+        assert response.json()["detail"]["code"] == "media_provider_configuration_invalid"
+    finally:
+        clear_overrides()
