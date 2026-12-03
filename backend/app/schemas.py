@@ -135,5 +135,5 @@ class UserProfile(ContractModel):
 
 
 class UserProfileUpdate(ContractModel):
-    display_name: ShortText | None = Field(default=None, max_length=120)
+    display_name: ShortText | None = None
     primary_language: LanguageCode | None = None
