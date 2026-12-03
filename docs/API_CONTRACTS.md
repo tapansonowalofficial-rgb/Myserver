@@ -1,40 +1,27 @@
 # TALORA API Contracts
 
-Status: authenticated account and membership-scoped conversation foundation, with expiring single-use invitation links.
+Status: authenticated accounts, membership-scoped conversations, secure invitations and protected LiveKit join-token issuance.
 
-## Account
+## Account and conversation endpoints
 
 - `GET /api/v1/account/me` provisions or returns the verified user's own profile.
 - `PATCH /api/v1/account/me` updates only the caller's display name and primary language.
-
-## Conversations
-
 - `POST /api/v1/conversations` creates a conversation and makes the creator its host.
 - `GET /api/v1/conversations` lists only conversations where the caller is a participant.
 - `GET /api/v1/conversations/{id}` returns a conversation only to its participants.
-- `POST /api/v1/conversations/{id}/invitations` lets a host create a shareable invitation.
-- `POST /api/v1/conversations/invitations/accept` lets an authenticated account accept an invitation.
-- `DELETE /api/v1/conversations/invitations/{id}` lets a host revoke an unused invitation.
+- Host-only invitation creation, acceptance and revocation are available under `/api/v1/conversations`.
+
+## Media token endpoint
+
+`POST /api/v1/conversations/{id}/media-token` checks authenticated membership and conversation state before issuing a short-lived LiveKit access token. The room name and participant identity are opaque internal UUID-based identifiers; user email and display name are not sent to LiveKit. The token grants room join, publish, subscribe and data permissions for that one room and expires after ten minutes. Production requires a secure `wss://` server URL.
+
+LiveKit API credentials are read only from server-side environment configuration. If the provider is not configured, the endpoint returns 503. It never creates a token from client-supplied identity, room, role or permissions.
+
+This endpoint only supplies credentials. A web or Android LiveKit client must still connect, publish media tracks, handle permissions/device failures, reconnect and leave the room. No completed end-to-end call UI is claimed yet.
 
 ## Invitation security
 
 Invitation tokens are generated with a cryptographically secure random source. Only a SHA-256 digest is stored; the raw token is returned once to the creator. Tokens expire after a caller-selected interval from 1 to 168 hours, are single-use, and can be revoked by the host. The accepting user's identity is taken from the verified OIDC token, never from the request body. The invitation acceptance and participant insertion run in one database transaction.
-
-The API does not send email or SMS invitations yet. The host must share the one-time token through a trusted client workflow. Avoid putting tokens in analytics, logs, screenshots or public channels.
-
-## Authentication and authorization
-
-The API verifies OIDC access tokens against a configured trusted issuer, audience and JWKS endpoint. It pins RS256, validates signature and standard claims, and fails closed when configuration is missing. The backend resolves the verified subject to an internal user record.
-
-Conversation reads are membership-scoped. Invitation creation and revocation are host-only. A client-provided user ID, role, organization ID or conversation ID is never proof of access.
-
-## Transcript and consent contracts
-
-- Transcript segments distinguish interim, confirmed and corrected states.
-- Original text and translations must remain separate.
-- Corrections should create revisions rather than silently overwrite prior text.
-- Consent events are scoped to participant, conversation, purpose and policy version.
-- Recording remains off by default.
 
 ## Database migrations
 
@@ -44,8 +31,6 @@ Apply migrations in numeric order:
 3. `0003_conversation_languages.sql`
 4. `0004_conversation_invitations.sql`
 
-Do not apply migrations to production until the PostgreSQL provider, backups and rollback process are selected and tested.
-
 ## Not implemented
 
-There is no sign-in UI, account recovery, email delivery, LiveKit room-token issuance, voice/video transport, live translation, recording, transcript streaming, or AI meeting summary pipeline yet.
+There is no sign-in UI, account recovery, email delivery, browser/Android call interface, live translation, recording, transcript streaming, or AI meeting summary pipeline yet.

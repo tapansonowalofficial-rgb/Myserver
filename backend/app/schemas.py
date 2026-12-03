@@ -169,3 +169,10 @@ class ConversationInvitationAccept(ContractModel):
 
 class ConversationInvitationAccepted(ContractModel):
     conversation: ConversationSummary
+
+
+class LiveKitJoinToken(ContractModel):
+    server_url: Annotated[str, StringConstraints(min_length=8, max_length=500)]
+    participant_token: Annotated[str, StringConstraints(min_length=32, max_length=10000)]
+    room_name: Annotated[str, StringConstraints(min_length=1, max_length=120)]
+    expires_in_seconds: int = Field(ge=60, le=900)
