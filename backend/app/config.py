@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     oidc_jwks_url: str | None = None
     oidc_issuer: str | None = None
     oidc_audience: str | None = None
+    livekit_url: str | None = None
+    livekit_api_key: str | None = None
+    livekit_api_secret: str | None = None
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property
