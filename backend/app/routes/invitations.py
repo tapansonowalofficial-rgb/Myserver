@@ -3,10 +3,9 @@
 The raw high-entropy token is shown only when created. The database stores
 only its SHA-256 digest. Invitations are host-created, expiring and single-use.
 """
-from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import secrets
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
@@ -27,7 +26,7 @@ router = APIRouter(prefix="/conversations", tags=["invitations"])
 
 @router.post("/{conversation_id}/invitations", response_model=ConversationInvitationCreated, status_code=201)
 async def create_invitation(
-    conversation_id: str,
+    conversation_id: UUID,
     payload: ConversationInvitationCreate,
     user_id=Depends(get_current_user_id),
     session: AsyncSession = Depends(get_db_session),
@@ -136,7 +135,7 @@ async def accept_invitation(
 
 @router.delete("/invitations/{invitation_id}", status_code=204)
 async def revoke_invitation(
-    invitation_id: str,
+    invitation_id: UUID,
     user_id=Depends(get_current_user_id),
     session: AsyncSession = Depends(get_db_session),
 ) -> None:
