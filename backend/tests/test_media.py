@@ -124,7 +124,7 @@ def test_media_token_uses_opaque_identity_scoped_room_and_short_ttl(monkeypatch)
         assert response.status_code == 200
         body = response.json()
         assert body["server_url"] == "wss://media.example"
-        assert body["participant_token"] == "signed-test-token"
+        assert body["participant_token"] == "signed-test-token-" + ("x" * 40)
         assert body["room_name"] == f"talora-{conversation_id}"
         assert captured["identity"] == str(user_id)
         assert captured["grants"] == {
