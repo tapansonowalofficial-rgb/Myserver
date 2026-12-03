@@ -63,7 +63,7 @@ def test_host_can_create_one_time_invitation_and_only_hash_is_persisted():
     expires_at = datetime.now(timezone.utc)
     session = FakeSession([
         FakeResult(scalar=user_id),
-        FakeResult(scalar=1),
+        FakeResult(scalar='scheduled'),
         FakeResult(row={"expires_at": expires_at}),
     ])
     install_overrides(session)
@@ -131,6 +131,7 @@ def test_invitation_acceptance_uses_digest_and_adds_authenticated_user():
         assert response.status_code == 200
         assert response.json()["conversation"]["id"] == str(conversation_id)
         assert session.calls[1][1]["token_hash"] == sha256(token.encode()).hexdigest()
+        assert "c.status IN ('scheduled', 'waiting', 'active')" in session.calls[1][0]
         assert session.calls[2][1]["user_id"] == user_id
         assert session.commits == 1
     finally:
@@ -165,3 +166,21 @@ def test_invitation_expiry_is_bounded():
         assert False, "expiry beyond seven days must be rejected"
     except ValidationError:
         pass
+
+
+def test_ended_conversation_cannot_create_new_invitations():
+    session = FakeSession([
+        FakeResult(scalar=uuid4()),
+        FakeResult(scalar="ended"),
+    ])
+    install_overrides(session)
+    try:
+        response = TestClient(app).post(
+            f"/api/v1/conversations/{uuid4()}/invitations",
+            json={},
+        )
+        assert response.status_code == 404
+        assert len(session.calls) == 2
+        assert session.commits == 0
+    finally:
+        clear_overrides()
