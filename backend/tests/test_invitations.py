@@ -74,7 +74,7 @@ def test_host_can_create_one_time_invitation_and_only_hash_is_persisted():
         )
         assert response.status_code == 201
         body = response.json()
-        assert body["invitation_id"] == str(invitation_id) or body["token"]
+        assert body["invitation_id"]
         raw_token = body["token"]
         assert len(raw_token) >= 32
         insert_sql, params = session.calls[2]
@@ -157,8 +157,11 @@ def test_expired_or_reused_invitation_is_rejected():
 
 
 def test_invitation_expiry_is_bounded():
-    response = TestClient(app).post(
-        f"/api/v1/conversations/{uuid4()}/invitations",
-        json={"expires_in_hours": 999},
-    )
-    assert response.status_code == 401 or response.status_code == 503
+    from pydantic import ValidationError
+    from app.schemas import ConversationInvitationCreate
+
+    try:
+        ConversationInvitationCreate(expires_in_hours=999)
+        assert False, "expiry beyond seven days must be rejected"
+    except ValidationError:
+        pass
