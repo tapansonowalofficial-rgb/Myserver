@@ -151,3 +151,21 @@ class UserProfile(ContractModel):
 class UserProfileUpdate(ContractModel):
     display_name: ShortText | None = Field(default=None, max_length=120)
     primary_language: LanguageCode | None = None
+
+
+class ConversationInvitationCreate(ContractModel):
+    expires_in_hours: int = Field(default=24, ge=1, le=168)
+
+
+class ConversationInvitationCreated(ContractModel):
+    invitation_id: UUID
+    token: Annotated[str, StringConstraints(min_length=32, max_length=128)]
+    expires_at: datetime
+
+
+class ConversationInvitationAccept(ContractModel):
+    token: Annotated[str, StringConstraints(min_length=32, max_length=128)]
+
+
+class ConversationInvitationAccepted(ContractModel):
+    conversation: ConversationSummary
